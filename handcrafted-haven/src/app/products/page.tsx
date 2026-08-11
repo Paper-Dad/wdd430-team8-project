@@ -4,7 +4,6 @@ import Header from "@/components/header";
 import ProductCard from "@/components/ProductCard";
 import { getDatabase } from "@/lib/database";
 import { auth } from "@/auth";
-import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 interface Product {
@@ -108,4 +107,3 @@ export default async function ProductsPage() {
     </>
   );
 }
-
