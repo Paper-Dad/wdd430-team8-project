@@ -19,94 +19,6 @@ interface Product {
   shopName: string;
 }
 
-async function getProducts(): Promise<Product[]> {
-  const database = await getDatabase();
-
-  const products = await database
-    .collection("products")
-    .aggregate([
-      {
-        $lookup: {
-          from: "categories",
-          localField: "categoryId",
-          foreignField: "_id",
-          as: "category",
-        },
-      },
-      {
-        $lookup: {
-          from: "users",
-          localField: "artisanId",
-          foreignField: "_id",
-          as: "artisan",
-        },
-      },
-      {
-        $unwind: {
-          path: "$category",
-          preserveNullAndEmptyArrays: true,
-        },
-      },
-      {
-        $unwind: {
-          path: "$artisan",
-          preserveNullAndEmptyArrays: true,
-        },
-      },
-      {
-        $sort: {
-          name: 1,
-        },
-      },
-    ])
-    .toArray();
-
-  return products.map((product) => ({
-    _id: product._id.toString(),
-    name: product.name ?? "Unnamed product",
-    description: product.description ?? "",
-    price: product.price ?? 0,
-    images: Array.isArray(product.images) ? product.images : [],
-    inventory: product.inventory ?? 0,
-    materials: Array.isArray(product.materials) ? product.materials : [],
-    categoryName: product.category?.name ?? "Uncategorized",
-    artisanName:
-      [product.artisan?.firstName, product.artisan?.lastName]
-        .filter(Boolean)
-        .join(" ") || "Unknown artisan",
-    shopName: product.artisan?.shopName ?? "",
-  }));
-}
-
-export default async function ProductsPage() {
-  const [products, session] = await Promise.all([getProducts(), auth()]);
-
-  return (
-    <>
-      <Header />
-      <main className="products-page">
-        <header className="products-header">
-          <h1>Handcrafted Products</h1>
-          <p>Explore unique products created by independent artisans.</p>
-          {session?.user?.role === "artisan" && (
-            <Link href="/products/new" className="button">
-              New product
-            </Link>
-          )}
-        </header>
-        {products.length === 0 ? (
-          <p className="no-products">No products are currently available.</p>
-        ) : (
-          <section className="product-grid">
-            {products.map((product) => (
-              <ProductCard key={product._id} product={product} />
-            ))}
-          </section>
-        )}
-      </main>
-    </>
-  );
-}
 interface Category {
   _id: string;
   name: string;
@@ -255,9 +167,10 @@ export default async function ProductsPage({
       ? parsedMaximum
       : null;
 
-  const [products, categories] = await Promise.all([
+  const [products, categories, session] = await Promise.all([
     getProducts(selectedCategory, minimumPrice, maximumPrice),
     getCategories(),
+    auth(),
   ]);
 
   const invalidPriceRange =
@@ -277,6 +190,12 @@ export default async function ProductsPage({
           <h1>Handcrafted Products</h1>
 
           <p>Explore unique products created by independent artisans.</p>
+
+          {session?.user?.role === "artisan" && (
+            <Link href="/products/new" className="button">
+              Add a new product
+            </Link>
+          )}
         </header>
 
         <form action="/products" method="get" className="product-filters">
@@ -371,4 +290,3 @@ export default async function ProductsPage({
     </>
   );
 }
-
