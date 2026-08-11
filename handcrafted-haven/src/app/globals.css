@@ -1041,6 +1041,34 @@ h3 {
   word-break: break-all;
 }
 
+.image-preview {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  margin-top: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+.products-header {
+  position: relative;
+}
+
+.products-header .button {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+@media (max-width: 650px) {
+  .products-header .button {
+    position: static;
+    display: inline-flex;
+    margin-top: 1.5rem;
+  }
+}
+
 @media (max-width: 600px) {
   .new-product-page {
     padding: 2rem 1.25rem 3rem;

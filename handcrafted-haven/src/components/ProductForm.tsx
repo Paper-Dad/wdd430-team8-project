@@ -22,10 +22,43 @@ export default function ProductForm({
   const [categoryId, setCategoryId] = useState(categories[0]?._id ?? "");
   const [inventory, setInventory] = useState("0");
   const [materials, setMaterials] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [imageData, setImageData] = useState<string | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
   const [customizable, setCustomizable] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    setImageError(null);
+
+    if (!file) {
+      setImageData(null);
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      setImageError("Please choose an image file.");
+      event.target.value = "";
+      return;
+    }
+
+    const maxSizeBytes = 3 * 1024 * 1024; // 3MB
+    if (file.size > maxSizeBytes) {
+      setImageError("Image is too large. Please choose one under 3MB.");
+      event.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setImageData(reader.result as string);
+    };
+    reader.onerror = () => {
+      setImageError("Could not read that image. Try a different file.");
+    };
+    reader.readAsDataURL(file);
+  }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -61,7 +94,7 @@ export default function ProductForm({
             .split(",")
             .map((m) => m.trim())
             .filter(Boolean),
-          images: imageUrl.trim() ? [imageUrl.trim()] : [],
+          images: imageData ? [imageData] : [],
           customizable,
         }),
       });
@@ -160,14 +193,17 @@ export default function ProductForm({
       </div>
 
       <div className="form-field">
-        <label htmlFor="imageUrl">Image URL</label>
+        <label htmlFor="image">Product image</label>
         <input
-          id="imageUrl"
-          type="url"
-          placeholder="https://..."
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
+          id="image"
+          type="file"
+          accept="image/*"
+          onChange={handleImageChange}
         />
+        {imageError && <p className="form-error">{imageError}</p>}
+        {imageData && (
+          <img src={imageData} alt="Preview" className="image-preview" />
+        )}
       </div>
 
       <div className="checkbox-field">
