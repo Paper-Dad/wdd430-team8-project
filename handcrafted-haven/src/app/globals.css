@@ -643,7 +643,7 @@ h3 {
 
 .artisans-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
 }
 
@@ -672,6 +672,9 @@ h3 {
 
 .artisan-card h2 {
   margin-bottom: 0.4rem;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .artisan-owner {
@@ -695,6 +698,18 @@ h3 {
 .no-artisans {
   color: var(--text-muted);
   text-align: center;
+}
+
+@media (max-width: 900px) {
+  .artisans-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .artisans-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /*Artisan Detail Page Styles*/
@@ -798,7 +813,7 @@ h3 {
   padding: 3rem 2rem;
 }
 
-.product-details-page > .text-link {
+.product-details-page>.text-link {
   display: inline-block;
   margin-bottom: 2rem;
 }
@@ -1150,5 +1165,30 @@ h3 {
 
   .filter-reset {
     text-align: center;
+  }
+}
+
+/*Review Form Styles*/
+
+.new-review-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 3rem 2rem 5rem;
+}
+
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 600px) {
+  .new-review-page {
+    padding: 2rem 1.25rem 3rem;
   }
 }

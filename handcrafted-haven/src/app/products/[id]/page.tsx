@@ -295,6 +295,13 @@ export default async function ProductDetailsPage({ params }: ProductPageProps) {
               ))}
             </div>
           )}
+          
+          <Link
+            href={`/products/${product._id}/reviews/new`}
+            className="button"
+          >
+            Add Review
+          </Link>
         </section>
       </main>
     </>
